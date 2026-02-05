@@ -1,0 +1,166 @@
+<div class="payment-container">
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="payment-content" *ngIf="seatsLocked">
+    <!-- Timer Warning -->
+    <div class="timer-warning" *ngIf="lockExpiry">
+      <span class="timer-icon">⏱️</span>
+      <span>Complete payment within: </span>
+      <span class="timer-value">{{ formatTimeRemaining() }}</span>
+    </div>
+
+    <div class="payment-grid">
+      <!-- Left: Booking Summary -->
+      <div class="booking-summary-card">
+        <h2>Booking Summary</h2>
+        
+        <div class="summary-item">
+          <span class="label">Movie:</span>
+          <span class="value">{{ movieTitle }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span class="label">Show Time:</span>
+          <span class="value">{{ formatShowTime(showTime) }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span class="label">Seats:</span>
+          <span class="value">{{ getSeatNumbers() }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span class="label">Number of Seats:</span>
+          <span class="value">{{ seatIds.length }}</span>
+        </div>
+        
+        <div class="summary-total">
+          <span class="label">Total Amount:</span>
+          <span class="value">₹{{ totalAmount }}</span>
+        </div>
+      </div>
+
+      <!-- Right: Payment Methods -->
+      <div class="payment-methods-card">
+        <h2>Select Payment Method</h2>
+        
+        <div class="payment-tabs">
+          <button 
+            class="payment-tab" 
+            [class.active]="paymentMethod === 'card'"
+            (click)="selectPaymentMethod('card')">
+            💳 Card
+          </button>
+          <button 
+            class="payment-tab" 
+            [class.active]="paymentMethod === 'upi'"
+            (click)="selectPaymentMethod('upi')">
+            📱 UPI
+          </button>
+          <button 
+            class="payment-tab" 
+            [class.active]="paymentMethod === 'qr'"
+            (click)="selectPaymentMethod('qr')">
+            📷 QR Code
+          </button>
+        </div>
+
+        <!-- Card Payment Form -->
+        <div class="payment-form" *ngIf="paymentMethod === 'card'">
+          <div class="form-group">
+            <label>Card Number</label>
+            <input 
+              type="text" 
+              [(ngModel)]="cardNumber" 
+              placeholder="1234 5678 9012 3456"
+              maxlength="19">
+          </div>
+          
+          <div class="form-group">
+            <label>Cardholder Name</label>
+            <input 
+              type="text" 
+              [(ngModel)]="cardName" 
+              placeholder="John Doe">
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Expiry Date</label>
+              <input 
+                type="text" 
+                [(ngModel)]="expiryDate" 
+                placeholder="MM/YY"
+                maxlength="5">
+            </div>
+            
+            <div class="form-group">
+              <label>CVV</label>
+              <input 
+                type="text" 
+                [(ngModel)]="cvv" 
+                placeholder="123"
+                maxlength="3">
+            </div>
+          </div>
+        </div>
+
+        <!-- UPI Payment Form -->
+        <div class="payment-form" *ngIf="paymentMethod === 'upi'">
+          <div class="form-group">
+            <label>UPI ID</label>
+            <input 
+              type="text" 
+              [(ngModel)]="upiId" 
+              placeholder="yourname@upi">
+          </div>
+          
+          <div class="upi-info">
+            <p>Enter your UPI ID to complete the payment</p>
+            <p class="info-text">Supported: Google Pay, PhonePe, Paytm, etc.</p>
+          </div>
+        </div>
+
+        <!-- QR Code Payment -->
+        <div class="payment-form qr-payment" *ngIf="paymentMethod === 'qr'">
+          <div class="qr-code-container">
+            <div class="qr-code-placeholder">
+              <div class="qr-icon">📷</div>
+              <p>Scan QR Code to Pay</p>
+              <div class="qr-amount">₹{{ totalAmount }}</div>
+            </div>
+          </div>
+          
+          <div class="qr-info">
+            <p>Scan this QR code using any UPI app</p>
+            <p class="info-text">Payment will be confirmed automatically</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="payment-actions">
+          <button 
+            class="btn-cancel" 
+            (click)="cancelPayment()"
+            [disabled]="isProcessing">
+            Cancel
+          </button>
+          <button 
+            class="btn-pay" 
+            (click)="processPayment()"
+            [disabled]="isProcessing">
+            <span *ngIf="!isProcessing">Pay ₹{{ totalAmount }}</span>
+            <span *ngIf="isProcessing">Processing...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="!seatsLocked && !errorMessage">
+    <div class="spinner"></div>
+    <p>Securing your seats...</p>
+  </div>
+</div>

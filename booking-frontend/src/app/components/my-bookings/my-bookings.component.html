@@ -1,0 +1,68 @@
+<div class="bookings-container">
+  <div class="bookings-header">
+    <h1>My Bookings</h1>
+    <p>View all your movie bookings</p>
+  </div>
+
+  <div class="loading" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading bookings...</p>
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="bookings-list" *ngIf="!isLoading && !errorMessage">
+    <div class="booking-card" *ngFor="let booking of bookings">
+      <div class="booking-header">
+        <div class="booking-ref">
+          <span class="label">Booking #</span>
+          <span class="value">{{ booking.bookingReference }}</span>
+        </div>
+        <div class="booking-status" [class]="booking.status.toLowerCase()">
+          {{ booking.status }}
+        </div>
+      </div>
+
+      <div class="booking-details">
+        <div class="detail-item">
+          <span class="icon">🎬</span>
+          <div>
+            <div class="detail-label">Movie</div>
+            <div class="detail-value">{{ booking.show.movieTitle || 'Show #' + booking.show.showId }}</div>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <span class="icon">🪑</span>
+          <div>
+            <div class="detail-label">Seats</div>
+            <div class="detail-value">{{ booking.bookingSeats.length }} seat(s)</div>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <span class="icon">💰</span>
+          <div>
+            <div class="detail-label">Total Amount</div>
+            <div class="detail-value">₹{{ booking.totalAmount }}</div>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <span class="icon">📅</span>
+          <div>
+            <div class="detail-label">Booked On</div>
+            <div class="detail-value">{{ formatDate(booking.createdAt) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-bookings" *ngIf="bookings.length === 0">
+      <p>You haven't made any bookings yet</p>
+      <a routerLink="/movies" class="btn-primary">Browse Movies</a>
+    </div>
+  </div>
+</div>

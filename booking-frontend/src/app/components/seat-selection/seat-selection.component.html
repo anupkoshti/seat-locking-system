@@ -1,0 +1,93 @@
+<div class="seat-selection-container">
+  <div class="loading" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="content" *ngIf="!isLoading && movie">
+    <div class="movie-header">
+      <h1>{{ movie.title }}</h1>
+      <p>{{ movie.genre }} • {{ movie.rating }} • {{ movie.durationMinutes }} min</p>
+    </div>
+
+    <div class="shows-section" *ngIf="shows.length > 0">
+      <h2>Select Show Time</h2>
+      <div class="shows-grid">
+        <div 
+          class="show-card" 
+          *ngFor="let show of shows"
+          [class.selected]="selectedShow?.showId === show.showId"
+          (click)="selectShow(show)"
+        >
+          <div class="show-time">{{ formatShowTime(show.showTime) }}</div>
+          <div class="show-price">₹{{ show.price }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="seats-section" *ngIf="selectedShow && seats.length > 0">
+      <h2>Select Your Seats</h2>
+      
+      <div class="screen">
+        <div class="screen-label">SCREEN</div>
+      </div>
+
+      <div class="seats-grid">
+        <div class="seat-row" *ngFor="let row of getUniqueRows()">
+          <div class="row-label">{{ row }}</div>
+          <div class="seats">
+            <div 
+              class="seat" 
+              *ngFor="let seat of getSeatsInRow(row)"
+              [class]="getSeatClass(seat)"
+              (click)="toggleSeat(seat)"
+              [title]="'Row ' + seat.rowNumber + ' Seat ' + seat.seatNumber"
+            >
+              {{ seat.seatNumber }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="legend-section">
+      <h3>Seat Legend</h3>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="seat available"></div>
+          <span>Available</span>
+        </div>
+        <div class="legend-item">
+          <div class="seat selected"></div>
+          <span>Selected</span>
+        </div>
+        <div class="legend-item">
+          <div class="seat booked"></div>
+          <span>Booked</span>
+        </div>
+        <div class="legend-item">
+          <div class="seat locked"></div>
+          <span>Locked</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="booking-summary" *ngIf="selectedSeats.length > 0">
+      <div class="summary-content">
+        <div class="summary-info">
+          <h3>Booking Summary</h3>
+          <p>{{ selectedSeats.length }} seat(s) selected</p>
+          <p class="total">Total: ₹{{ getTotalAmount() }}</p>
+        </div>
+        <button class="btn-proceed" (click)="proceedToPayment()">
+          Proceed to Payment
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

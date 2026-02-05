@@ -1,0 +1,39 @@
+<div class="movies-container">
+  <div class="movies-header">
+    <h1>Now Showing</h1>
+    <p>Book your favorite movies now</p>
+  </div>
+
+  <div class="loading" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading movies...</p>
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="movies-grid" *ngIf="!isLoading && !errorMessage">
+    <div class="movie-card" *ngFor="let movie of movies" (click)="selectMovie(movie)">
+      <div class="movie-poster">
+        <img [src]="movie.posterUrl || getDefaultPoster()" [alt]="movie.title" />
+        <div class="movie-overlay">
+          <button class="btn-book">Book Now</button>
+        </div>
+      </div>
+      <div class="movie-info">
+        <h3>{{ movie.title }}</h3>
+        <div class="movie-meta">
+          <span class="genre">{{ movie.genre }}</span>
+          <span class="rating">{{ movie.rating }}</span>
+          <span class="duration">{{ movie.durationMinutes }} min</span>
+        </div>
+        <p class="description">{{ movie.description }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-movies" *ngIf="!isLoading && !errorMessage && movies.length === 0">
+    <p>No movies available at the moment</p>
+  </div>
+</div>

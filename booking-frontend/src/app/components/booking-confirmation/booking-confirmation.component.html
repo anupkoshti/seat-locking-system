@@ -1,0 +1,53 @@
+<div class="confirmation-container">
+  <div class="loading" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading booking details...</p>
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="confirmation-card" *ngIf="!isLoading && booking">
+    <div class="success-icon" *ngIf="booking.status === 'CONFIRMED'">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#4caf50" stroke-width="2"/>
+        <path d="M8 12l2 2 4-4" stroke="#4caf50" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="processing-icon" *ngIf="isProcessingPayment">
+      <div class="spinner"></div>
+    </div>
+
+    <h1 *ngIf="booking.status === 'CONFIRMED'">Booking Confirmed!</h1>
+    <h1 *ngIf="isProcessingPayment">Processing Payment...</h1>
+    <h1 *ngIf="booking.status === 'PENDING' && !isProcessingPayment">Booking Pending</h1>
+
+    <div class="booking-details">
+      <div class="detail-row">
+        <span class="label">Booking Reference:</span>
+        <span class="value">{{ booking.bookingReference }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Total Amount:</span>
+        <span class="value">₹{{ booking.totalAmount }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Status:</span>
+        <span class="value status" [class.confirmed]="booking.status === 'CONFIRMED'">
+          {{ booking.status }}
+        </span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Seats:</span>
+        <span class="value">{{ booking.bookingSeats.length }} seat(s)</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a routerLink="/my-bookings" class="btn-primary">View My Bookings</a>
+      <a routerLink="/movies" class="btn-outline">Book More Movies</a>
+    </div>
+  </div>
+</div>
